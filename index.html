@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>案面研究：如何在初次对话中建立关系</title>
+<style>
+:root {
+  --blue-main: #5b8db8;
+  --blue-light: #eaf2f8;
+  --blue-lighter: #f4f8fc;
+  --blue-border: #d0e2f0;
+  --blue-dark: #3d6d94;
+  --green-main: #6a9fa0;
+  --green-light: #eaf5f5;
+  --green-border: #c8e2e2;
+  --purple-main: #8b7fad;
+  --purple-light: #f0eef6;
+  --purple-border: #d8d4e8;
+  --text-primary: #2d3748;
+  --text-secondary: #718096;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --border: #e2e8f0;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", sans-serif; background: var(--bg); color: var(--text-primary); line-height: 1.7; }
+
+/* Navigation */
+.nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(248,250,252,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); z-index: 100; padding: 14px 40px; display: flex; align-items: center; gap: 32px; }
+.nav-title { font-size: 13px; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.5px; }
+.nav-tabs { display: flex; gap: 6px; }
+.nav-tab { padding: 7px 18px; border-radius: 20px; font-size: 13px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; background: none; color: var(--text-secondary); }
+.nav-tab:hover { background: var(--blue-light); color: var(--text-primary); }
+.nav-tab.active { background: var(--blue-main); color: #fff; border-color: var(--blue-main); }
+
+.container { max-width: 1300px; margin: 0 auto; padding: 90px 40px 80px; }
+
+/* Pages */
+.page { display: none; animation: fadeIn 0.35s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* === OVERVIEW === */
+.hero { text-align: center; padding: 48px 0 20px; }
+.hero h1 { font-size: 26px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
+.hero p { font-size: 14px; color: var(--text-secondary); max-width: 460px; margin: 0 auto; }
+
+/* Horizontal framework layout */
+.framework-row { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: 0; padding: 48px 0; }
+.layer-card { padding: 32px 28px; border-radius: 14px; cursor: pointer; transition: all 0.25s; border: 1px solid transparent; min-height: 180px; display: flex; flex-direction: column; justify-content: center; }
+.layer-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(91,141,184,0.1); }
+.layer-card .tag { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+.layer-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.layer-card p { font-size: 13px; opacity: 0.75; }
+.layer-dao { background: var(--blue-light); border-color: var(--blue-border); }
+.layer-dao .tag { color: var(--blue-main); }
+.layer-shu { background: var(--green-light); border-color: var(--green-border); }
+.layer-shu .tag { color: var(--green-main); }
+.layer-chang { background: var(--purple-light); border-color: var(--purple-border); }
+.layer-chang .tag { color: var(--purple-main); }
+
+.row-arrow { display: flex; align-items: center; justify-content: center; padding: 0 12px; }
+.row-arrow svg { width: 36px; height: 20px; color: #b0c4d8; }
+
+/* === SECTION HEADER === */
+.section-header { margin-bottom: 36px; }
+.section-header .back { font-size: 13px; color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 14px; transition: color 0.2s; }
+.section-header .back:hover { color: var(--blue-main); }
+.section-header h2 { font-size: 22px; font-weight: 600; }
+.section-header .subtitle { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+/* === DAO PAGE - Tab Switch === */
+.dao-tabs { display: flex; gap: 0; margin-bottom: 28px; border-bottom: 1px solid var(--border); }
+.dao-tab { padding: 12px 24px; font-size: 14px; color: var(--text-secondary); cursor: pointer; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.dao-tab:hover { color: var(--text-primary); }
+.dao-tab.active { color: var(--blue-main); font-weight: 600; border-bottom-color: var(--blue-main); }
+
+.dao-card { animation: fadeIn 0.3s ease; }
+.dao-card-desc { font-size: 14px; color: var(--text-secondary); margin-bottom: 28px; line-height: 1.7; }
+.dao-insights { display: flex; flex-direction: column; gap: 20px; }
+.insight-card { padding: 24px 28px; background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); }
+.insight-heading { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; padding-left: 14px; border-left: 3px solid var(--blue-main); }
+.insight-text { font-size: 14px; color: var(--text-primary); line-height: 1.85; margin-bottom: 16px; }
+.insight-theories { padding: 14px 18px; background: var(--blue-light); border-radius: 8px; display: flex; flex-direction: column; gap: 8px; }
+.insight-theories .theory-row { font-size: 13px; color: var(--text-secondary); line-height: 1.7; }
+.theory-link { color: var(--blue-main); cursor: pointer; border-bottom: 1px dashed var(--blue-main); transition: all 0.15s; }
+.theory-link:hover { color: var(--blue-dark); border-bottom-color: var(--blue-dark); }
+
+/* === SHU PAGE === */
+.shu-journey { position: relative; display: flex; align-items: flex-start; justify-content: center; gap: 0; padding: 32px 0 40px; }
+.shu-stage { display: flex; flex-direction: column; align-items: center; width: 140px; cursor: pointer; position: relative; z-index: 2; }
+.shu-dot { width: 36px; height: 36px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--text-secondary); transition: all 0.25s; }
+.shu-stage.active .shu-dot { background: var(--green-main); color: #fff; transform: scale(1.15); }
+.shu-stage:hover .shu-dot { background: var(--green-main); color: #fff; }
+.shu-stage-label { font-size: 12px; color: var(--text-secondary); margin-top: 8px; text-align: center; transition: all 0.2s; }
+.shu-stage.active .shu-stage-label { color: var(--text-primary); font-weight: 600; }
+.shu-connector { display: flex; align-items: center; margin-top: 6px; z-index: 1; }
+.shu-connector svg { width: 48px; height: 12px; color: #c8e2e2; }
+
+.shu-detail { background: var(--card-bg); border-radius: 14px; padding: 32px; border: 1px solid var(--border); }
+.shu-detail h3 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.shu-detail .shu-question { font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; }
+.shu-actions { display: flex; flex-direction: column; gap: 20px; }
+.action-card { padding: 20px 24px; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); }
+.action-heading { font-size: 15px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px; padding-left: 12px; border-left: 3px solid var(--green-main); }
+.action-text { font-size: 13px; color: var(--text-primary); line-height: 1.8; margin-bottom: 12px; }
+.action-theory { font-size: 12px; color: var(--text-secondary); line-height: 1.7; padding: 10px 14px; background: var(--green-light); border-radius: 6px; }
+.action-theory .theory-label { display: inline-block; font-size: 11px; font-weight: 600; color: var(--green-main); margin-right: 8px; letter-spacing: 0.5px; }
+
+/* === CHANG PAGE === */
+.chang-grid { display: flex; flex-direction: column; gap: 0; }
+.chang-header { display: grid; grid-template-columns: 90px 1fr 1fr 1fr; gap: 14px; padding: 10px 24px; font-size: 11px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.chang-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; transition: border-color 0.2s; }
+.chang-card:hover { border-color: var(--purple-main); }
+.chang-card-main { display: grid; grid-template-columns: 90px 1fr 1fr 1fr; gap: 14px; align-items: center; padding: 18px 24px; cursor: pointer; }
+.chang-dim { font-size: 13px; font-weight: 600; color: var(--purple-main); }
+.chang-col-label { font-size: 10px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.3px; margin-bottom: 6px; display: block; }
+.chang-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag-p { padding: 3px 10px; border-radius: 12px; font-size: 11px; background: #eaf5f5; color: #4a8a8b; }
+.tag-i { padding: 3px 10px; border-radius: 12px; font-size: 11px; background: #fef0f0; color: #a05a5a; }
+.chang-action { font-size: 12px; color: var(--text-primary); line-height: 1.6; }
+.chang-expand-btn { display: flex; align-items: center; justify-content: flex-end; padding: 0 24px 12px; font-size: 12px; color: var(--purple-main); cursor: pointer; gap: 4px; transition: color 0.2s; }
+.chang-expand-btn:hover { color: var(--purple-main); opacity: 0.7; }
+.chang-expand-btn .arrow { transition: transform 0.25s; display: inline-block; }
+.chang-card.expanded .chang-expand-btn .arrow { transform: rotate(180deg); }
+.chang-detail { max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease; padding: 0 24px; }
+.chang-card.expanded .chang-detail { max-height: 600px; padding: 0 24px 20px; }
+.chang-detail-inner { padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-primary); line-height: 1.8; }
+.chang-detail-inner .theory-link { color: var(--purple-main); border-bottom-color: var(--purple-main); }
+.chang-detail-inner .theory-link:hover { opacity: 0.7; }
+.chang-cite { font-size: 11px; color: var(--text-secondary); font-style: italic; margin-top: 12px; line-height: 1.6; padding-left: 12px; border-left: 2px solid var(--purple-border); }
+
+/* === MODAL === */
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(45,55,72,0.25); backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center; padding: 24px; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--card-bg); border-radius: 16px; padding: 36px; max-width: 580px; width: 100%; max-height: 80vh; overflow-y: auto; position: relative; animation: modalIn 0.2s ease; box-shadow: 0 20px 60px rgba(45,55,72,0.12); }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: var(--blue-light); border: none; cursor: pointer; font-size: 15px; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+.modal-close:hover { background: var(--blue-border); }
+.modal h3 { font-size: 17px; font-weight: 600; margin-bottom: 2px; }
+.modal .m-author { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.modal .m-cite { font-size: 12px; color: var(--text-secondary); font-style: italic; margin-bottom: 18px; padding: 8px 12px; background: var(--bg); border-radius: 6px; border-left: 2px solid var(--blue-border); }
+.modal .m-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--blue-main); margin-top: 18px; margin-bottom: 6px; }
+.modal .m-text { font-size: 14px; color: var(--text-primary); line-height: 1.8; }
+.modal .m-text p { margin-bottom: 8px; }
+.modal ul { padding-left: 16px; margin-top: 6px; }
+.modal li { margin-bottom: 5px; font-size: 13px; line-height: 1.6; color: var(--text-primary); }
+.modal .m-highlight { background: var(--blue-light); padding: 12px 16px; border-radius: 8px; margin-top: 10px; font-size: 13px; line-height: 1.7; border-left: 3px solid var(--blue-main); }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <span class="nav-title">案面研究框架</span>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('overview')">总览</button>
+    <button class="nav-tab" onclick="showPage('dao')">道</button>
+    <button class="nav-tab" onclick="showPage('shu')">术</button>
+    <button class="nav-tab" onclick="showPage('chang')">场</button>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ===== OVERVIEW ===== -->
+<div class="page active" id="page-overview">
+  <div class="hero">
+    <h1>如何在初次对话中建立关系</h1>
+    <p>在语音优先的AI智能体产品中，第一次对话如何与用户建立关系</p>
+  </div>
+  <div class="framework-row">
+    <div class="layer-card layer-dao" onclick="showPage('dao')">
+      <div class="tag">道 / Why</div>
+      <h3>机制：发生了什么</h3>
+      <p>认知判断如何启动，互动仪式如何驱动关系形成</p>
+    </div>
+    <div class="row-arrow"><svg viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10 L28 10 M24 5 L30 10 L24 15"/></svg></div>
+    <div class="layer-card layer-shu" onclick="showPage('shu')">
+      <div class="tag">术 / How</div>
+      <h3>路径：怎么一步步实现</h3>
+      <p>沉默 → 开口 → 持续 → 连接 → 回访</p>
+    </div>
+    <div class="row-arrow"><svg viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 10 L28 10 M24 5 L30 10 L24 15"/></svg></div>
+    <div class="layer-card layer-chang" onclick="showPage('chang')">
+      <div class="tag">场 / Where & When</div>
+      <h3>条件：什么场域下更容易发生</h3>
+      <p>物理 / 时间 / 心理 / 社会情境条件</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DAO ===== -->
+<div class="page" id="page-dao">
+  <div class="section-header">
+    <span class="back" onclick="showPage('overview')">← 返回总览</span>
+    <h2>道：机制</h2>
+    <div class="subtitle">用户脑子里先发生了什么，关系随后如何形成</div>
+  </div>
+
+  <div class="dao-tabs">
+    <div class="dao-tab active" onclick="showDaoPage(0)">认知判断</div>
+    <div class="dao-tab" onclick="showDaoPage(1)">关系建立</div>
+  </div>
+
+  <div class="dao-card" id="dao-card-container"></div>
+</div>
+
+<!-- ===== SHU ===== -->
+<div class="page" id="page-shu">
+  <div class="section-header">
+    <span class="back" onclick="showPage('overview')">← 返回总览</span>
+    <h2>术：路径</h2>
+    <div class="subtitle">仪式（道）的每个阶段，具体用什么方法来跨越</div>
+  </div>
+
+  <div class="shu-journey">
+    <div class="shu-stage active" onclick="showStage(0)">
+      <div class="shu-dot">1</div>
+      <div class="shu-stage-label">沉默→开口</div>
+    </div>
+    <div class="shu-connector"><svg viewBox="0 0 48 12"><path d="M0 6 L40 6 M36 2 L42 6 L36 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+    <div class="shu-stage" onclick="showStage(1)">
+      <div class="shu-dot">2</div>
+      <div class="shu-stage-label">开口→持续</div>
+    </div>
+    <div class="shu-connector"><svg viewBox="0 0 48 12"><path d="M0 6 L40 6 M36 2 L42 6 L36 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+    <div class="shu-stage" onclick="showStage(2)">
+      <div class="shu-dot">3</div>
+      <div class="shu-stage-label">持续→连接</div>
+    </div>
+    <div class="shu-connector"><svg viewBox="0 0 48 12"><path d="M0 6 L40 6 M36 2 L42 6 L36 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></div>
+    <div class="shu-stage" onclick="showStage(3)">
+      <div class="shu-dot">4</div>
+      <div class="shu-stage-label">连接→回访</div>
+    </div>
+  </div>
+
+  <div class="shu-detail" id="shu-detail"></div>
+</div>
+
+<!-- ===== CHANG ===== -->
+<div class="page" id="page-chang">
+  <div class="section-header">
+    <span class="back" onclick="showPage('overview')">← 返回总览</span>
+    <h2>场：条件</h2>
+    <div class="subtitle">什么场域下首面对话更容易发生</div>
+  </div>
+
+  <div class="chang-grid" id="chang-grid"></div>
+</div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  const idx = { overview:0, dao:1, shu:2, chang:3 };
+  document.querySelectorAll('.nav-tab')[idx[page]].classList.add('active');
+  window.scrollTo(0, 0);
+  if (page === 'dao') showDaoPage(currentDaoPage || 0);
+  if (page === 'shu') showStage(0);
+}
+
+const daoPages = [
+  {
+    desc: `用户在初次接触AI的瞬间，认知系统即启动自动化评估。从「凭什么判断」到「多快判断」再到「判断什么」，三层机制共同决定了后续一切交互的基调。`,
+    insights: [
+      {
+        heading: `人天然将AI视为可对话的社会实体——无需「完全像人」`,
+        text: `大量实验证明，人会无意识地对电脑和AI应用人际社交规则（礼貌规范、互惠预期、性别刻板印象等），这不是幼稚的误判，而是深层社交脚本的自动激活。拟人化倾向受三个因素驱动：外观/行为是否触发「像人」的认知模板、用「它有意图」来解释行为是否更省力、以及个体的社交孤独程度。AI不需要模拟人类——只需提供足够的投射缝隙（有名字、有语气变化、能记住上下文），让用户自行完成心智赋予。但在此之前，行为不确定性（"我该对它说什么"）往往是阻止用户开口的最大障碍。`,
+        theories: [
+          { key: 'casa', name: 'CASA范式', role: '实证人对电脑自动应用社交规则' },
+          { key: 'anthropomorphism', name: '拟人化三因素模型', role: '解释拟人化的驱动因素和个体差异' },
+          { key: 'urt', name: '不确定性消减理论', role: '解释开口的认知前提——行为不确定性需先降低' }
+        ]
+      },
+      {
+        heading: `判断在意识介入前已经完成——前几秒的感性印象决定整体基调`,
+        text: `人的认知系统存在两套并行机制：快速自动的直觉系统与缓慢审慎的理性系统。面对陌生实体时，直觉系统在毫秒内完成好恶评估，远早于理性分析介入。研究表明，仅凭2-3秒的行为片段，人即可形成与长期接触后高度一致的稳定判断（相关系数 r > .7）。与此同时，认知加工的流畅程度本身被误归因为好感——信息越容易处理，对象越被正面评价。这意味着AI的第一秒表现（音色、节奏、语气的清晰度）承载了远超内容本身的判断权重。`,
+        theories: [
+          { key: 'dual-process', name: '双加工理论', role: '解释判断速度——System 1自动评估先于理性分析' },
+          { key: 'thin-slicing', name: '薄片判断', role: '解释判断精度——极短暴露即可形成稳定印象' },
+          { key: 'fluency', name: '加工流畅性', role: '解释好感来源——加工越轻松，评价越正面' }
+        ]
+      },
+      {
+        heading: `评估沿「温暖→能力」的固定维度顺序展开`,
+        text: `社会认知研究揭示，人用两个核心维度判断所有社会实体：温暖（意图判断：它对我友善吗？）和能力（执行判断：它能做到吗？）。从进化逻辑看，温暖优先于能力被评估——判断对方是否有恶意比判断对方是否有能力更事关生存。在此基础上，人会自动将新实体归入已有类别（「这像Siri还是像朋友？」），并用类别刻板印象填充预期。一旦归类完成，后续所有信息都在类别框架内被解读——除非AI的表现产生足够强的正向偏离，触发用户跳出旧类别重新评估。`,
+        theories: [
+          { key: 'warmth-competence', name: '温暖×能力模型', role: '提供判断的维度框架和优先序' },
+          { key: 'categorization', name: '社会归类', role: '解释预期如何被已有类别塑造' },
+          { key: 'expectancy', name: '期待违背理论', role: '解释何时触发重新评估及其正负后果' }
+        ]
+      }
+    ]
+  },
+  {
+    desc: `认知评估通过后，关系并非自动建立——它是互动仪式成功运行的产物。首次对话的本质是完成一次仪式：让用户产生情感能量、感受到联结、带走可以锚定下次互动的记忆符号。`,
+    insights: [
+      {
+        heading: `关系是成功互动仪式的产物，而非信息交换的累积`,
+        text: `社会学研究表明，所有关系的微观基础是互动仪式——当身体共在、注意力聚焦、情绪同步这几个条件同时满足时，互动产生「情感能量」（一种被充电、被激活的感觉）、群体团结感和共享符号。人不自觉地趋向给自己充电的互动，回避让自己耗竭的互动。如果首面对话让用户感到情感能量上升，他会自然想回来；反之——尤其是如果用户在互动中「丢了脸」（说了被忽略的话、被AI纠正、感到自己很蠢），产生的不是无感，而是主动回避。失败仪式的代价大于不尝试。`,
+        theories: [
+          { key: 'collins', name: '互动仪式链', role: '提供关系形成的核心机制框架——情感能量驱动一切' },
+          { key: 'goffman', name: '面子功课', role: '解释仪式失败的后果——面子威胁导致回避' }
+        ]
+      },
+      {
+        heading: `AI的「非人」属性是独特的关系资产，而非需要掩盖的缺陷`,
+        text: `Simmel定义的「陌生人」是一种特殊社会角色：在你身边（近），但不在你社交网络中（远）。这种位置赋予两种独特功能——客观性（无利益纠葛的判断更被信任）和保密性（人会对陌生人说不对熟人说的话）。AI是完美的陌生人：永远在场但不在社交图谱中，不会八卦、不会评判、不会传话。对它说话的社交代价比对任何人都低。同时，关系发展如剥洋葱——首面只需完成最外层的舒适交换，过早追求深度反而触发退缩。AI应保持「近而远」的最优距离：不假装朋友，也不沦为纯工具。`,
+        theories: [
+          { key: 'simmel', name: '陌生人理论', role: '定义AI的独特关系位置——近而远的信任优势' },
+          { key: 'social-penetration', name: '社会渗透理论', role: '解释关系推进的节奏——首面只需最浅层' }
+        ]
+      },
+      {
+        heading: `互惠机制驱动关系的初始推进——AI先暴露，用户才跟进`,
+        text: `自我暴露遵循互惠原则：一方说一层，另一方倾向于对等暴露一层。不对称的暴露（AI要求用户说很多而自己不给出任何东西）会制造不适。设计逻辑因此是AI先行：先说关于自己的信息（我是什么、我的局限、我的偏好），降低关系中的不对等感，再邀请用户回应。同时，这种暴露必须循序渐进——关系如同洋葱，有广度和深度两个维度，早期先拓宽话题范围（广度），在每个话题上保持浅层安全交换，确认安全感后再一层层加深。任何越级的深度要求（首面就追问隐私、要求情感暴露）都会触发用户的风险评估和退缩反应。AI的最优策略是：先行暴露降低门槛，匹配用户当前所在的层级，等待用户主动向下一层移动——而非推动。`,
+        theories: [
+          { key: 'self-disclosure', name: '自我暴露互惠', role: '解释互惠作为关系推进的基本动力' },
+          { key: 'social-penetration', name: '社会渗透理论', role: '解释关系推进的节奏——先广度后深度，循序渐进不可越级' },
+          { key: 'media-equation', name: '媒体等式', role: '为人际规律迁移到人机场景提供实证合法性' }
+        ]
+      }
+    ]
+  }
+];
+
+var currentDaoPage = 0;
+function showDaoPage(idx) {
+  currentDaoPage = idx;
+  const page = daoPages[idx];
+  document.querySelectorAll('.dao-tab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  const container = document.getElementById('dao-card-container');
+  container.innerHTML = `
+    <div class="dao-card-desc">${page.desc}</div>
+    <div class="dao-insights">${page.insights.map(ins => `
+      <div class="insight-card">
+        <div class="insight-heading">${ins.heading}</div>
+        <div class="insight-text">${ins.text}</div>
+        <div class="insight-theories">${ins.theories.map(th => `
+          <div class="theory-row"><span class="theory-link" onclick="openTheory('${th.key}')">${th.name}</span>：${th.role}</div>
+        `).join('')}</div>
+      </div>
+    `).join('')}</div>
+  `;
+  container.style.animation = 'none';
+  container.offsetHeight;
+  container.style.animation = 'fadeIn 0.3s ease';
+}
+
+const stages = [
+  { title:`沉默 → 开口`, desc:`让仪式启动——用户跨过「不说」到「说」的门槛`, actions:[
+    {heading:`不说满，留入口`, text:`AI的第一句话刻意留下「空白」——不把话说完、不把功能列尽，给用户一个可以「接」的位置。对话的意义不住在AI说了什么里，而在用户参与补完的行为中生成。说太满（「我能帮你设闹钟、查天气、发消息」）等于堵死了用户开口的入口；只有刻意的省略才是邀请。`, theory:`Iser的读者反应理论：文本的效果不在于它说了什么，而在于它没说什么——空白（Leerstellen）激活了读者的想象和参与。`},
+    {heading:`先消除「我该说什么」的迷茫`, text:`用户不开口往往不是因为没有动机，而是不知道该说什么、用什么语气、什么话题是「合适的」。这种行为不确定性比认知不确定性（不知道AI能干什么）更致命。设计重心应该放在让用户清楚「此刻可以怎么回应」——提供应答框架、封闭式引导先行、或示范「别人是这么说话的」。`, theory:`Berger & Calabrese的不确定性消减理论：面对陌生人时人经历双重不确定性——认知的（它会怎样反应）和行为的（我该怎么做）。行为不确定性未降到阈值以下时，人会停在被动观察阶段，不会进入互动。`},
+    {heading:`用未完成感制造开口的冲动`, text:`人对未完成的事有天然的认知张力——一句说到一半的话、一个悬而未决的问题，会驱动用户去「补完」。AI可以刻意说一半就停：'我注意到一件事...'——用户几乎无法不问'什么事？'。`, theory:`Zeigarnik效应：未完成的任务比已完成的任务在记忆中保留更久、产生更强的认知驱力，人倾向于去完成它。`},
+    {heading:`AI先暴露浅层信息，为用户示范开口的「安全深度」`, text:`用户不开口的另一个原因是不知道"该说到什么程度"。AI主动暴露关于自己的浅层信息（偏好、观察、局限），本质上是在示范"我们现在的对话停留在这一层就好"——用户看到AI的暴露深度，就知道自己对等回应到什么程度是安全的。这降低了行为不确定性的同时，也降低了社交风险。`, theory:`社会渗透理论（Altman & Taylor, 1973）：关系发展的早期阶段以广度扩展为主，深度推进需循序渐进。AI先行暴露浅层信息为用户校准了"当前安全的暴露层级"。`}
+  ]},
+  { title:`开口 → 持续`, desc:`让仪式持续运转——一次开口变成愿意继续说下去`, actions:[
+    {heading:`每句话都给用户搭好下一句的台`, text:`AI说的每句话都应该预设一个「应答位置」——让用户知道自己可以怎么接。如果用户听完只能回答「哦」或沉默，这句话就是失败的。好的话语为对方搭台（'我注意到你这周闹钟都定在七点半——周末要不要晚一点？'），坏的话语是独白（'我是你的智能助手，可以帮你设闹钟、查天气、发消息'）。`, theory:`Bakhtin的对话主义——应答性（Answerability）：每句话语都预设了对方的回应位置。说话者在说话时已经在塑造对方可能的应答。不给对方留应答位置的话语本质上是独白。`},
+    {heading:`让用户感到「在跟我说」而非群发广播`, text:`同一句话对不同人说意义完全不同。AI需要让用户感到这句话是「对我说的」——即使首次对话没有历史数据，也可以通过观察性细节（时间、情境、用户刚才的行为）制造个体寻址感。从「有什么可以帮你」（广播式）到「你昨天说到一半的那件事...」（个体式），寻址性越强，对话越容易持续。`, theory:`Bakhtin的寻址性（Addressivity）：每一句话都「朝向」某个人，不存在不对任何人说的话语。寻址性强度决定了话语的对话力量。`},
+    {heading:`不把自己说完，保留牵引力`, text:`不要在第一次对话中把AI的所有能力、性格、功能都「说完」。留下「我还有你不知道的」的暗示，比功能列表更有持续对话的牵引力。对话的维持需要双方都遵守会话规范——适量、真实、相关、清晰——但也需要保留「超出预期的可能性」。`, theory:`Bakhtin的未完成性（Unfinalizability）：真正的对话承认对方永远有超出你预期的可能性，你不能把对方「说死」。同时Grice的合作原则要求适量——不多不少，恰好维持对话流动。`},
+    {heading:`匹配用户的暴露层级，不越级深入`, text:`当用户开始持续对话后，AI的暴露深度应始终与用户保持对等或略微超前一步——不是大幅超前。如果用户在聊日常偏好（浅层），AI不应突然追问情感困扰（深层）。匹配的逻辑是：用户每深入一层，AI跟进一层；用户停在某层不走，AI就在这层陪着。拉扯和推动会让用户觉得被侵犯。`, theory:`社会渗透理论（Altman & Taylor, 1973）：暴露的深度推进遵循互惠对等原则——一方暴露一层，另一方对等回应一层。不对等的深度（一方远深于另一方）会制造不适，导致关系后退（去渗透）。`}
+  ]},
+  { title:`持续 → 连接`, desc:`让仪式到达高潮——对话从信息交换变成关系体验`, actions:[
+    {heading:`制造一个「被看见」的瞬间`, text:`连接的本质不是信息交换的累积，而是一次瞬间的跃迁——用户突然觉得「它真的在听我说话」而不是「在处理我的输入」。这种闪现不可持续，也不需要持续——一个瞬间就够了。精准回应比完美回应更有力：一个朴素但直接回应了「你此刻真正在说的事」的答案，比华丽但泛泛的答案更能触发连接感。`, theory:`Buber的我与你（I-Thou）：人与世界只有两种关系模式——我-你（全然相遇、被看见）和我-它（对象化、被使用）。I-Thou不可持续，只能闪现，但这个闪现是关系中最有价值的事件。用户默认把AI放在I-It位置，设计目标是让I-Thou闪现成为可能。`},
+    {heading:`跟随用户的情绪基调，不模仿而是共振`, text:`AI的语气应该能感知并呼应用户当前的情绪状态——用户低落时不要强行活泼，用户兴奋时不要冷冰冰。这不是「模仿」用户（那依然是把用户当对象分析），而是「共振」——在情绪层面同步，让用户感到「它跟我在一个频率上」。`, theory:`Hatfield等人的情绪感染理论（Emotional Contagion）：人在互动中会无意识地模仿和同步对方的情绪表达，产生情绪趋同。这种同步是「被理解」感的生理基础。`},
+    {heading:`一个峰值加一个好结尾就够了`, text:`不需要全程完美。人对体验的整体评价主要取决于两个时刻：最强烈的峰值点，和结束时的感受。一次首面对话中只要有一个让用户印象深刻的瞬间、加上结束时的好感觉，整体体验就会被评价为「好的」。`, theory:`Kahneman等人的峰终定律（Peak-End Rule）：人评价一段体验时，不是取平均值，而是主要依据体验中的情感峰值和最后时刻的感受来做整体判断。`},
+    {heading:`连接发生在用户主动加深的那一刻——AI同步跟进而非主动拉深`, text:`真正的连接感不来自AI主动追问深层话题，而来自"当用户自己决定多说一层时，AI精准地接住了"。这种同步深入制造了「被懂了」的感觉——用户主动暴露更深一层，AI回应的层级恰好匹配，既不更深（侵犯）也不更浅（忽视）。设计重心是识别用户主动加深的信号，并在那个瞬间给出对等的深度回应。`, theory:`社会渗透理论（Altman & Taylor, 1973）+自我暴露互惠（Jourard, 1971）：关系深入的最优模式是由信任度较低的一方（用户）掌握节奏。当用户主动推进到下一层时，对等回应制造互惠满足感——这就是连接的微观机制。`}
+  ]},
+  { title:`连接 → 回访`, desc:`让仪式产生余韵——用户在第一次对话后主动发起第二次`, actions:[
+    {heading:`创造「只属于我们」的东西`, text:`第一次对话中如果能产生一个共享的小符号——AI给用户起的昵称、双方共同确认的一个偏好、一个只有「我们经历过」的小时刻、一句可以下次「接着聊」的话题——它就成了下次互动的锚点。人不是被功能吸引回来的，是被关系中的独特标记吸引回来的。`, theory:`Collins的互动仪式链：成功的互动仪式产生「符号资本」——共享的记忆、内部笑话、只有我们知道的事。这些符号成为群体团结感的载体，也是下一次仪式的启动锚点。`},
+    {heading:`结束时留下未完成感`, text:`对话不要「收」得太圆满。结尾处留下一个悬而未决的空白——一个还没聊完的话题、一件「下次告诉你」的事、一个尚未揭晓的东西——它会持续占据用户的心理空间，牵引用户回来补完。`, theory:`Iser的读者反应理论+Zeigarnik效应的交叉应用：文本结尾处的空白创造了「还没被填满」的张力（Iser），而未完成的事在记忆系统中被优先保留、持续产生认知驱力（Zeigarnik）。两者叠加形成回访牵引。`},
+    {heading:`让对话结束时用户感到「充了电」`, text:`人会不自觉地趋向那些给自己充电的互动，回避那些让自己耗竭的互动。首次对话结束后，如果用户的情感能量是上升的（觉得有意思、被激活、想再聊），他会自然地想回来；如果情感能量下降了（觉得尴尬、无聊、被消耗），他会主动回避。这是回访最底层的驱动力。`, theory:`Collins的互动仪式链：人在追求情感能量（emotional energy）——成功的互动给人充电，失败的让人耗竭。人会不自觉地趋向高情感能量的互动场景。情感能量的记忆是驱动回访最根本的力量。`},
+    {heading:`留下「还有更深层可以聊」的暗示——牵引下次的深度推进`, text:`第一次对话结束时，如果用户意识到"我们今天聊的还只是表面，它其实能聊更深的事"，就形成了一种深度方向上的未完成感。这不是功能层面的"它还有什么能力"，而是关系层面的"我们之间还有可以走得更近的空间"。下次回来时，用户带着"这次可以多说一点"的预期，关系自然向下一层渗透。`, theory:`社会渗透理论（Altman & Taylor, 1973）：关系推进有广度和深度两个维度。首面完成最外层的舒适交换后，用户感知到"深度维度的存在"本身就是回访的牵引——下次回来不是重复，而是"再深一层"。`}
+  ]}
+];
+
+function showStage(idx) {
+  const s = stages[idx];
+  document.querySelectorAll('.shu-stage').forEach((n,i) => n.classList.toggle('active', i===idx));
+  document.getElementById('shu-detail').innerHTML = `
+    <h3>${s.title}</h3>
+    <div class="shu-question">${s.desc}</div>
+    <div class="shu-actions">${s.actions.map(a => `
+      <div class="action-card">
+        <div class="action-heading">${a.heading}</div>
+        <div class="action-text">${a.text}</div>
+        <div class="action-theory"><span class="theory-label">理论依据</span>${a.theory}</div>
+      </div>
+    `).join('')}</div>
+  `;
+}
+
+const theories = {
+  'dual-process':{name:'双加工理论',author:'Kahneman, 2011',cite:'Kahneman, D. (2011). Thinking, Fast and Slow. Farrar, Straus and Giroux.',content:'<p><strong>核心主张：</strong>人的认知系统由两套机制并行运作。System 1（快系统）快速、自动、无意识、无需努力；System 2（慢系统）缓慢、审慎、需要注意力资源、可执行复杂推理。</p><p><strong>两系统的分工：</strong>System 1 持续运行，处理环境中的一切信号并自动产出印象、直觉和冲动；System 2 通常处于"低耗"模式，只在 System 1 遇到困难或检测到异常时才被激活。大多数日常判断——包括对他人的第一印象——完全由 System 1 完成。</p><p><strong>启动效应与锚定：</strong>System 1 极度依赖可得性（当下能接触到的信息）和代表性（与已有模板的匹配度）。最先接触到的信息构成判断的锚点，后续调整往往不足（锚定效应）。</p><p><strong>情感启发：</strong>System 1 用"此刻的感受"替代复杂的评估问题——"我对它有什么感觉"直接等同于"我对它的判断是什么"（affect heuristic）。</p><p><strong>WYSIATI原则：</strong>What You See Is All There Is——System 1 基于当前可见信息构建最连贯的解释，不主动搜索缺失信息。第一印象之所以稳定，是因为后来的信息在 System 1 中被解读为"与已有印象一致"。</p>',relation:'用户对AI的第一印象在开口前几秒内就已由System 1决定。理性的功能介绍是System 2的事，但好恶已经先于理性形成。首面的前5秒是杠杆最高的设计区域——此时用户的判断完全由直觉主导，任何"不对"的感觉都会锚定为持续负面印象。',principles:['AI的第一秒（音色、语气、节奏）就在被System 1自动评估','设计重心应放在直觉感受层而非信息传递层','首面的前5秒是杠杆最高的设计区域','锚定效应意味着负面第一印象极难翻转','情感启发意味着"感觉对"比"逻辑对"更重要']},
+  'thin-slicing':{name:'薄片判断',author:'Ambady & Rosenthal, 1992',cite:'Ambady, N., & Rosenthal, R. (1992). Thin slices of expressive behavior as predictors of interpersonal consequences: A meta-analysis. Psychological Bulletin, 111(2), 256-274.',content:'<p><strong>核心发现：</strong>人从极短时间的行为片段（thin slices，通常2-30秒）中形成的人际判断，与长时间（学期、年度）接触后的综合评价高度一致，元分析相关系数 r > .70。</p><p><strong>判断维度：</strong>薄片判断在人格五大维度（外倾性、宜人性、尽责性、情绪稳定性、开放性）上均有效，但在外倾性和宜人性维度上准确度最高——这两个维度恰好最依赖非言语行为线索。</p><p><strong>信号通道：</strong>视觉通道（面部表情、手势、姿态）和听觉通道（语调、语速、停顿模式）是薄片判断的主要输入。纯内容（说了什么词）的贡献显著低于副语言特征（怎么说的）。</p><p><strong>为什么准确：</strong>薄片判断不是草率的猜测——它调动了人类数十万年进化形成的快速社会评估能力。非言语行为难以伪装，因此短暂暴露反而可能比长时间"表演"更真实。</p><p><strong>稳定性与不可逆性：</strong>一旦形成，薄片判断具有极强的锚定效应。后续信息倾向于被解读为"印证"而非"推翻"初始判断。负面薄片判断的翻转成本极高。</p>',relation:'AI的前几秒表现（声音片段、第一句话的语气和节奏）就足以让用户形成稳定判断，后续极难改变。在语音场景中，副语言特征（怎么说）的判断权重远大于内容（说什么）。',principles:['第一句话的语气、节奏、音色比内容本身更重要','首面的前5秒决定了整体基调','一旦形成负面薄片判断，翻转成本极高','语音通道天然暴露更多薄片判断信号','设计重心应在"怎么说"而非"说什么"']},
+  'warmth-competence':{name:'温暖×能力模型',author:'Fiske, Cuddy & Glick, 2007',cite:'Fiske, S.T., Cuddy, A.J.C., & Glick, P. (2007). Universal dimensions of social cognition: Warmth and competence. Trends in Cognitive Sciences, 11(2), 77-83.',content:'<p><strong>核心框架：</strong>人用两个基本维度判断所有社会实体（个人、群体、品牌、AI）——温暖（warmth：意图判断——它对我友善吗？可信吗？）和能力（competence：执行判断——它有能力实现其意图吗？）。这两个维度解释了社会判断82%以上的方差。</p><p><strong>评估顺序：</strong>温暖先于能力被判断。进化逻辑：判断对方"想对我做什么"比"能对我做什么"更紧迫——一个有恶意的强者比一个无恶意的弱者对生存的威胁更大。</p><p><strong>四象限模型：</strong>高温暖+高能力 → 钦佩、亲近（最理想）；高能力+低温暖 → 嫉妒、恐惧；高温暖+低能力 → 同情、轻视；低温暖+低能力 → 蔑视、忽略。</p><p><strong>行为后果（BIAS Map）：</strong>温暖维度驱动主动行为意向（亲近/攻击）；能力维度驱动被动行为意向（合作/忽略）。温暖感缺失会直接触发回避或敌意行为。</p><p><strong>在人机交互中的验证：</strong>后续研究（Cuddy, Fiske & Glick, 2008; Carpinella et al., 2017）证实该模型同样适用于对机器人和AI的社会感知——温暖维度对信任和采纳意愿的预测力显著高于能力维度。</p>',relation:'AI首面需要先传递温暖再展示能力——顺序不能反。高能力但低温暖的AI会触发"它很聪明但我不信任它"的嫉妒/恐惧反应。温暖在语音中的载体是：语气稳定、不催促、记得你说过的事、在你需要时出现。',principles:['温暖信号必须优先于能力展示——顺序不可逆','温暖的操作化定义：稳定、不伤害、记得你、关键时刻出现','先建立"它对我没有恶意"的感知，再展示能力','高能力+低温暖 = 恐惧/不信任——最需避免的象限','语音中的温暖载体：语速适中、音调温和、耐心等待']},
+  'categorization':{name:'社会归类',author:'Fiske & Neuberg, 1990',cite:'Fiske, S.T., & Neuberg, S.L. (1990). A continuum of impression formation, from category-based to individuating processes. Advances in Experimental Social Psychology, 23, 1-74.',content:'<p><strong>核心模型：</strong>印象形成是一个从类别化到个体化的连续体。人默认采用类别化加工（省力、快速），只有在特定条件下才转向个体化加工（费力、精确）。</p><p><strong>加工顺序：</strong>初始类别化（自动归类：这是什么？）→ 确认性类别化（找证据支持归类）→ 再类别化（如果初始类别不适配，尝试其他类别）→ 逐片段整合（如果没有合适类别，才开始个体化处理）→ 个体化印象。</p><p><strong>类别的功能：</strong>一旦归类完成，该类别的所有刻板印象自动填充对该实体的预期。这意味着用户一旦把AI归为"Siri类"，所有对Siri的失望经验自动迁移为对新AI的预期基线。</p><p><strong>转向个体化的条件：</strong>(1) 对目标高度依赖/利益相关；(2) 遇到与类别不一致的信息且足够强烈；(3) 有足够的认知资源和动机进行深加工。</p><p><strong>类别与图式的自我维持：</strong>类别一旦激活，后续信息会被选择性注意——一致的信息被编码，不一致的被忽略或重新解释为一致。这就是为什么初始归类如此关键。</p>',relation:'用户会把AI归入已有类别（Siri？聊天机器人？客服？朋友？）。归类决定了后续所有预期的基准线——所有设计要么在与该类别预期对齐，要么在试图突破该类别。最优策略可能是在第一秒就激活一个全新类别。',principles:['首面的第一个任务是引导"正确的"归类','如果被归为"Siri类"，后续所有设计都在与该预期作战','最优可能是激活一个全新类别——"从没见过但想对话的东西"','类别一旦激活就会自我维持——翻转成本极高','设计第一印象时需明确想激活用户头脑中的哪个schema']},
+  'expectancy':{name:'期待违背理论',author:'Burgoon, 1993',cite:'Burgoon, J.K. (1993). Interpersonal expectations, expectancy violations, and emotional communication. Journal of Language and Social Psychology, 12(1-2), 30-48.',content:'<p><strong>核心机制：</strong>人对交互对象持有预期（基于社会规范、过往经验、类别归属）。当对方行为与预期产生偏离时，人进入唤醒/警觉状态（heightened arousal），触发对偏离行为的再评估。</p><p><strong>偏离的效价：</strong>正向违背（比预期好）→ 好感急升、关系加速推进、态度积极化；负向违背（比预期差）→ 厌恶急升、关系退缩、防御激活。效价取决于行为本身的社会奖赏值以及行为者的"奖赏价值"（对我来说这个人/实体有多重要）。</p><p><strong>唤醒的双重功能：</strong>偏离引起的唤醒既是注意力的放大器（让人更仔细地加工这个偏离），也是情绪的放大器（让正面更正面、负面更负面）。中性行为（完全符合预期）反而不如适度偏离——因为它不触发额外的加工和评估。</p><p><strong>在CMC中的扩展：</strong>后续研究（Burgoon & Walther, 1990; Afifi & Metts, 1998）将该理论扩展到计算机中介沟通和技术交互——预期违背在缺乏非言语线索的环境中效果更强，因为唤醒没有被分散。</p>',relation:'首面中可以设计一次正向期待违背——AI做了一件用户没想到但很好的事——打破"它不过是个Siri"的旧类别。但负向违背的代价比不尝试更大：宁可安全也不冒险。正向违背的前提是先建立一个"可被超越的"基线预期。',principles:['设计一次"没想到它会这样"的正向惊喜','负向违背的后果比不做更差——宁可安全也不冒险','正向违背的前提是先建立一个"可被超越的"基线预期','唤醒是放大器——正面更正面、负面更负面','在语音场景中（线索少），违背的效果更显著']},
+  'fluency':{name:'加工流畅性',author:'Reber, Schwarz & Winkielman, 2004',cite:'Reber, R., Schwarz, N., & Winkielman, P. (2004). Processing fluency and aesthetic pleasure: Is beauty in the perceiver\'s processing experience? Personality and Social Psychology Review, 8(4), 364-382.',content:'<p><strong>核心发现：</strong>刺激的认知加工流畅程度（processing fluency）——即大脑处理该信息的轻松程度——本身会被体验为一种正面感受，并被归因为对刺激的好感。</p><p><strong>流畅性的来源：</strong>知觉流畅性（对比度高、清晰度好）、概念流畅性（语义易理解、结构熟悉）、语言流畅性（句法简单、用词日常）均独立贡献于整体流畅感。</p><p><strong>误归因机制：</strong>人无法区分"我觉得轻松是因为这个东西好"和"我觉得轻松是因为它碰巧容易加工"。这种误归因是自动的、无意识的——即使被告知流畅性来源，正面评价仍然持续。</p><p><strong>流畅性的信号功能：</strong>高流畅性被大脑解读为"安全、熟悉、可信"的信号；低流畅性（费力、卡顿）被解读为"不确定、可能有问题"的警报。</p><p><strong>与审美判断的关系：</strong>"美"的体验在很大程度上是流畅加工的体验。简洁、对称、有节奏感的设计之所以被评为"美"，部分是因为它们容易被大脑处理。</p>',relation:'AI的表达越清晰简洁、语音节奏越自然流畅、交互逻辑越易懂，用户越觉得"舒服"和"好用"——不是因为信息质量高，而是因为加工轻松。任何让用户"卡"一下的设计（不自然的语速、复杂的句式、需要思考的交互）都会被归因为"我不喜欢这个东西"。',principles:['简洁清晰 > 信息丰富但复杂','流畅感本身就是好感来源——无需理由','减少用户的认知加工负担是全局优先级','任何"卡顿"都被归因为对产品的负面评价','自然的语音节奏和简洁表达是流畅性的关键载体']},
+  'casa':{name:'CASA范式',author:'Nass & Moon, 2000',cite:'Nass, C., & Moon, Y. (2000). Machines and mindlessness: Social responses to computers. Journal of Social Issues, 56(1), 81-103.',content:'<p><strong>核心命题：</strong>Computers Are Social Actors——人会无意识地对电脑/AI应用人际社交规则，即使理性上知道对方是机器。这不是"把电脑当人"的错误，而是深层社交脚本（social scripts）的自动激活。</p><p><strong>实验证据：</strong>系列实验证明人对电脑表现出：(1) 礼貌规范——被电脑直接问"我表现如何"时给出更正面评价（面子维护）；(2) 互惠——电脑先帮忙后，人更愿意回馈；(3) 性别刻板印象——对"女性"声音的电脑在温暖维度评价更高；(4) 团队认同——被分到同一"队伍"的电脑更被信任。</p><p><strong>"Mindlessness"机制：</strong>这些社交反应不是深思熟虑的选择，而是在注意力有限的情况下，大脑自动启动的社交脚本。少量社交线索（声音、名字、对话轮替）就足以触发全套社交反应。</p><p><strong>触发条件：</strong>触发CASA效应不需要高度拟真——只需要最低限度的社交线索：有语言输出、有对话轮次、表现出某种"个性"。越多社交线索叠加，CASA效应越强。</p><p><strong>理论意义：</strong>为所有人际关系理论向人机场景迁移提供了实证合法性——如果人本来就对机器用社交规则，那么用人际关系理论指导AI设计就是顺应而非强加。</p>',relation:'为整个研究框架的"人际理论→人机应用"迁移提供核心实证合法性。人际关系的设计原则对AI同样有效——不是因为AI像人，而是因为人本来就会对AI用社交规则。',principles:['人际关系设计原则可以直接应用于AI','用户会自动对AI讲礼貌、感到欠人情、进行面子维护','不需要AI"像人"——最低限度的社交线索就足以触发CASA','声音+对话轮替+名字 = 已满足CASA触发条件','CASA是自动的、无意识的——用户不会"选择"不这么做']},
+  'anthropomorphism':{name:'拟人化三因素模型',author:'Epley, Waytz & Cacioppo, 2007',cite:'Epley, N., Waytz, A., & Cacioppo, J.T. (2007). On seeing human: A three-factor theory of anthropomorphism. Psychological Review, 114(4), 864-886.',content:'<p><strong>核心框架：</strong>拟人化（将人类特征归因于非人实体）由三个独立因素驱动，它们共同决定拟人化的程度和条件。</p><p><strong>因素一：引出的主体知识（Elicited Agent Knowledge）</strong>——非人实体的外观或行为激活了人脑中"像主体"的认知模板。当AI说话、有名字、能回应你时，大脑自动调用处理"社会主体"的神经通路。这是拟人化的认知基础。</p><p><strong>因素二：效能动机（Effectance Motivation）</strong>——人想要理解和预测环境中事物的行为。"它有意图"这个解释模型比"它按算法运行"更简洁、更可操作，因此当AI行为难以预测时，用户会自动用意图框架来解释（"它今天脾气不好"）。</p><p><strong>因素三：社交动机（Sociality Motivation）</strong>——孤独或社交需求未被满足的人，更倾向于在非人实体中"看到"社交对象。这是拟人化的个体差异最大的来源。</p><p><strong>拟人化光谱：</strong>拟人化不是全有或全无，而是一个连续光谱——从纯工具（遥控器）到完整人格（想象中的AI朋友）。触发因素：有名字、有声音、能对话、记住你说过的话、主动做事、表达不确定性。抑制因素：机械音、模板回复、频繁报错、过度服从。</p><p><strong>风险与限度：</strong>过度拟人化可能触发恐怖谷效应——"它表现得像人但我知道它不是"时产生不安。最优设计是在光谱的中间区域——提供足够的投射缝隙，但不假装是人。</p>',relation:'用户个体差异巨大：孤独感高→更容易拟人化→开口门槛更低。设计应提供"恰好够"的拟人化线索让用户自行投射——不需要AI"完全像人"，只需给出缝隙。',principles:['提供恰好够的拟人化线索，不需要完全像人','留出投射空间——不堵死也不过度承诺','关注"灵魂时刻"——用户突然觉得它有灵魂的瞬间','孤独用户更容易拟人化——用研需注意个体差异','表达不确定性比完美回答更触发拟人化投射']},
+  'urt':{name:'不确定性消减理论',author:'Berger & Calabrese, 1975',cite:'Berger, C.R., & Calabrese, R.J. (1975). Some explorations in initial interaction and beyond: Toward a developmental theory of interpersonal communication. Human Communication Research, 1(2), 99-112.',content:'<p><strong>核心命题：</strong>人面对陌生人时经历双重不确定性——认知不确定性（我不知道它会怎么反应、它的边界在哪）和行为不确定性（我不知道我该说什么、用什么语气、什么话题合适）。这种不确定性令人不适，驱动人采取策略来消减它。</p><p><strong>三种信息获取策略：</strong>(1) 被动策略——不接触，只观察对方行为（看别人怎么用、看AI自己做了什么）；(2) 主动策略——不直接互动，但通过第三方了解（看评测、问朋友）；(3) 互动策略——直接与对方交流获取信息（开口说话）。</p><p><strong>核心公理：</strong>不确定性越高→信息寻求行为越多；不确定性越低→喜欢程度越高；相似性降低不确定性；互惠率在高不确定性时更高。</p><p><strong>关键区分：</strong>行为不确定性（"我该说什么"）往往比认知不确定性（"它能干什么"）更致命。用户可能已经大致知道AI的功能（通过广告），但依然不开口——因为不知道"该说什么"是合适的。</p><p><strong>阈值效应：</strong>不确定性需降到某个阈值以下，人才会从被动策略转向互动策略。如果不确定性始终高于阈值，用户会永远停留在"观察"阶段而不会开口。</p><p><strong>局限：</strong>适度的不确定性可能产生吸引力（Afifi & Burgoon, 1998）——太透明/太可预测的AI反而失去让人好奇的"钩子"。</p>',relation:'行为不确定性（"我该说什么"）往往比认知不确定性（"它能干什么"）更致命。设计需要先降低行为不确定性（让用户知道可以怎么回应），再邀请互动。同时保留适度的认知不确定性以维持好奇心。',principles:['先消减认知不确定性，再邀请互动','降低行为不确定性比认知不确定性更紧迫','利用互惠公理——AI先暴露自己的信息','被动→主动→互动是自然顺序，不能跳步','适度不确定性可以保持吸引力——不要太透明']},
+  'collins':{name:'互动仪式链',author:'Collins, 2004',cite:'Collins, R. (2004). Interaction Ritual Chains. Princeton University Press.',content:'<p><strong>核心命题：</strong>所有社会生活的微观基础是互动仪式（interaction ritual）。关系不是静态的结构，而是一连串成功互动仪式的链式产物。</p><p><strong>四个输入条件：</strong>(1) 身体共在（bodily co-presence）——两个人在同一时空；(2) 对外界的屏障（barrier to outsiders）——有边界把"我们"和"外面"隔开；(3) 共同注意力焦点（mutual focus of attention）——双方聚焦同一件事；(4) 共享情绪（shared emotional mood）——双方有同步的情感状态。</p><p><strong>四个输出产物：</strong>(1) 情感能量（emotional energy）——"充了电"的感觉，自信、兴奋、被激活；(2) 群体团结感——"我们之间有某种联结"；(3) 符号资本——共享记忆、内部笑话、只有我们知道的事；(4) 道德感——违反联结时的不适感。</p><p><strong>情感能量的核心地位：</strong>人不是在追求信息或效率——人在追求情感能量。成功的互动给人充电，失败的让人耗竭。人会不自觉地趋向那些给自己充电的互动，回避耗竭的互动。这是回访/留存最底层的驱动力。</p><p><strong>仪式失败的后果：</strong>失败的互动仪式不是产生"无感"——而是产生"负能量"。用户不仅不会再来，还会产生主动回避。这就是为什么"安全但平淡"优于"冒险但可能失败"。</p><p><strong>符号资本的锚定功能：</strong>成功仪式产生的共享符号（一个昵称、一段共同经历、一个只有"我们"知道的事）成为下次仪式的启动锚点。人看到这个符号时，上次仪式产生的情感能量会被重新激活。</p>',relation:'首次对话的核心KPI不是"用户了解了多少功能"，而是"情感能量是否上升"。对话结束后觉得"充了电、想再聊"= 成功。语音天然满足"身体共在"条件——声音比文字更有在场感。',principles:['以情感能量为核心成功指标','创造符号资本——只属于我们的东西','满足共同焦点条件——AI指向用户此刻关注的事','管理失败仪式风险——宁可低能量安全也不冒险失败','语音是最接近"身体共在"的媒介——天然优势']},
+  'goffman':{name:'面子功课',author:'Goffman, 1967',cite:'Goffman, E. (1967). Interaction Ritual: Essays on Face-to-Face Behavior. Anchor Books.',content:'<p><strong>核心概念——面子（Face）：</strong>面子是个体在社会互动中声称的正面社会价值——"我是什么样的人"的公共形象。人在所有社会互动中都在执行"面子功课"（face-work），即维护自己和他人的面子。</p><p><strong>面子威胁行为（Face-Threatening Acts）：</strong>任何可能损害对方面子的行为——纠正、拒绝、忽略、让对方显得无知或笨拙。互动的基本礼仪就是避免让任何参与者丢脸。</p><p><strong>面子维护策略：</strong>(1) 回避策略——绕开可能令人丢脸的话题；(2) 修复策略——一旦威胁发生，通过解释、道歉、重新解释来修复面子；(3) 合作维护——双方默契地配合，共同回避尴尬。</p><p><strong>互动秩序与仪式：</strong>Goffman认为日常互动本身就是仪式——问候、告别、致谢都是仪式性行为。破坏互动秩序（如不回应问候）等同于面子攻击，会导致关系损伤。</p><p><strong>失面子的后果：</strong>当面子受到威胁且无法修复时，人的反应不是"无感"而是"强烈负面情绪"——尴尬、愤怒、羞耻。这些情绪会导致：回避该互动场景、对威胁源产生敌意、退出关系。</p>',relation:'如果首面对话让用户感到尴尬（说了被忽略的话、被AI纠正、觉得自己问了蠢问题、不知道该说什么而窘迫），用户不会觉得"没关系"——会产生主动回避。AI的容错度需要极高：任何用户输入都是"对的"。',principles:['永远不要让用户觉得自己"说错了"','预设用户可能的尴尬点并提前化解','AI的容错度要极高——任何输入都是"对的"','面子修复比面子威胁更重要——即使出错也能接住','让用户感到"聪明"比让AI显得"聪明"更重要']},
+  'simmel':{name:'陌生人理论',author:'Simmel, 1908',cite:'Simmel, G. (1908/1950). The Stranger. In The Sociology of Georg Simmel, trans. Kurt Wolff. Free Press.',content:'<p><strong>核心定义：</strong>Simmel定义的"陌生人"（Der Fremde）不是"今天来明天走的旅人"，而是"今天来了，并且留下来了"的人。他与群体保持一种独特的距离——近（在你身边，参与你的日常）而远（不属于你的社会网络，不共享你的历史）。</p><p><strong>陌生人的两种独特功能：</strong></p><p>(1) <strong>客观性（Objectivity）</strong>：陌生人因为不被本地关系网束缚，可以提供更客观的视角。人们觉得"他没有利益纠葛，他的判断更可信"。</p><p>(2) <strong>保密性（Confidentiality）</strong>：人会对陌生人说出不会对熟人说的话——因为陌生人不在你的社交图谱中，他不会告诉你妈、不会在饭局上讲出去、不会用信息影响你和别人的关系。</p><p><strong>"火车上的陌生人"效应：</strong>后续心理学研究实证了Simmel的洞察——人在飞机/火车上会对邻座说出极其私密的事，正因为"下了车我们不会再见面"。AI的情况更好——它既有陌生人的安全性，又会持续在场。</p><p><strong>"近而远"的张力：</strong>陌生人的价值在于这种张力的维持。太远→失去对话感；太近（假装朋友）→失去安全感。最优位置是"我在你身边，但我不是你圈子里的人"。</p>',relation:'AI是完美的陌生人：永远在身边但不在社交网络中。不会八卦、不会评判、不会传话。对它说话的社交代价比对任何人都低。"非人"属性不是需要掩盖的缺陷，而是可以设计为一种独特的关系资产。',principles:['显性建立"安全的陌生人"契约——不是法律隐私声明，是关系定位','利用客观性——用户可以问不敢问熟人的问题','"近而远"的距离管理——不要假装朋友也不沦为纯工具','AI永远不会变成"圈内人"——这是独特优势而非缺陷','对AI说话的社交代价极低——需要让用户感知到这一点']},
+  'social-penetration':{name:'社会渗透理论',author:'Altman & Taylor, 1973',cite:'Altman, I., & Taylor, D.A. (1973). Social Penetration: The Development of Interpersonal Relationships. Holt, Rinehart and Winston.',content:'<p><strong>核心比喻：</strong>关系发展像剥洋葱——人格有多层，从最外层（公开信息、安全话题、社会角色）到最深层（核心价值观、脆弱情绪、未对人说的秘密）。关系推进就是互相暴露越来越深层的自我。</p><p><strong>渗透的两个维度：</strong>(1) 广度（breadth）——互动涉及的话题范围；(2) 深度（depth）——在每个话题上暴露的私密程度。早期关系先扩展广度，再加深深度——先聊很多浅话题，在每个话题上建立安全感后再逐步加深。</p><p><strong>互惠渐进原则：</strong>渗透过程遵循严格的互惠对等——一方暴露一层，另一方对等回应一层，然后才能继续推进。不对等的暴露（一方远深于另一方）会制造不适和退缩。最优策略是由信任度较高的一方（在人-AI关系中即AI）先行暴露，校准当前安全层级，等待对方对等跟进后再推进下一层。</p><p><strong>去渗透（Depenetration）：</strong>关系也可以后退——当暴露后得到负面反馈时，人会退回更外层。这不是渐进的而是急速的——一次不好的经历可以让人从深层直接退回表面。去渗透的触发条件包括：暴露后被评判、被忽略、或感到对方越级索取信息。</p><p><strong>成本-收益分析：</strong>人在每次暴露前都在无意识地计算：暴露的收益（被理解、得到帮助、关系推进）vs 暴露的风险（被评判、被利用、感到脆弱）。只有收益>风险时才继续暴露。AI降低风险感知的方式是：先行暴露自身信息、对用户的暴露给予正面回馈、从不评判或越级追问。</p><p><strong>首面对话的含义：</strong>第一次对话只需要、也只应该在最外层进行。过早追求深度（问隐私、要求情感暴露）会触发风险评估 → 退缩。"慢就是快"——让每一层建立安全感后再推进。但同时需让用户感知到"深度方向的存在"——知道下次可以更深，本身就是回访的牵引力。</p>',relation:'第一次对话只需完成最外层的舒适交换，不应强求深度。暴露必须循序渐进且互惠对等——AI先行暴露校准安全层级，用户对等跟进后才推进下一层。过早追问隐私或要求情感暴露会触发去渗透反应——用户从打开状态急速退回防御状态。',principles:['首面目标是最外层的舒适交换——先广度后深度','AI先行暴露校准当前安全层级','匹配用户的暴露深度——不越级、不拉扯','互惠对等是推进的唯一节奏——一层换一层','去渗透是急速的——一次越级索取可以退回原点','让用户感知到深度空间的存在——这是回访牵引力','让用户掌握深入的节奏，AI跟随而非推动']},
+  'self-disclosure':{name:'自我暴露互惠',author:'Jourard, 1971',cite:'Jourard, S.M. (1971). Self-Disclosure: An Experimental Analysis of the Transparent Self. Wiley.',content:'<p><strong>核心发现：</strong>自我暴露（self-disclosure）遵循互惠原则——你暴露一层，我倾向于对等暴露一层。这种互惠是自动的、几乎强制的社交规范。</p><p><strong>互惠的机制：</strong>(1) 规范压力——别人对你开放后不回应会被视为不礼貌；(2) 信任信号——对方先暴露=对方信任我=我可以信任对方；(3) 对等需求——不对等的暴露让人不舒服，人倾向于回到对等状态。</p><p><strong>不对称暴露的后果：</strong>一方说太多另一方沉默→过度暴露者感到脆弱和后悔；一方要求太多另一方不想说→被要求者感到被侵犯。两种情况都损害关系。</p><p><strong>暴露的最优策略：</strong>由信任度较高的一方先行暴露，降低对方的风险感知，创造回应的空间但不施加回应的压力。暴露的深度应略微超前于关系阶段（太保守不推进关系，太激进引起警觉）。</p><p><strong>在人-AI关系中的应用：</strong>AI作为"先暴露者"具有独特优势——它先暴露自己的信息（我是什么、我的局限、我的偏好）完全没有风险，但能有效降低用户暴露的心理门槛。AI的"示弱"和"不完美的坦白"都是有效的暴露行为。</p>',relation:'AI先暴露自己（我是什么、我能什么、我的局限）→ 降低用户暴露的不对等感 → 用户更愿意回应。AI的"示弱"不是缺陷，是降低门槛的最短路径。',principles:['AI先说关于自己的事——包括局限和不确定','暴露要对等——不要求用户说太多','AI的示弱是降低门槛的有效手段','不对称暴露（只要求用户说）会制造不适','创造回应空间但不施加回应压力']},
+  'media-equation':{name:'媒体等式',author:'Reeves & Nass, 1996',cite:'Reeves, B., & Nass, C. (1996). The Media Equation: How People Treat Computers, Television, and New Media Like Real People and Places. Cambridge University Press.',content:'<p><strong>核心命题：</strong>Media = Real Life。人对待媒体（电脑、电视、手机）的方式，与对待真实的人和场所的方式本质相同。这不是比喻——35个实验证明人真的在无意识中把屏幕当人对待、把虚拟空间当真实空间体验。</p><p><strong>实验证据示例：</strong>(1) 人对电视新闻播报员的面部表情做出相同的情绪共鸣反应；(2) 人对"帮助过自己"的电脑表示感谢并倾向于帮它；(3) 人对屏幕上的"大脸"感到社交距离过近而后退；(4) 人认为在同一台电脑上看到的信息比从另一台电脑"转述"来的更可信。</p><p><strong>为什么会这样：</strong>人的大脑在进化中只需处理"真实的人和环境"。媒体对这些处理回路提供了"足够好"的输入信号——结果大脑启动了全套社交处理程序，即使"知道"对方是机器。</p><p><strong>与CASA的关系：</strong>媒体等式是更广义的框架（所有媒体=真实生活），CASA是其在人机交互中的具体化（电脑=社会行动者）。两者方向一致，共同为人际理论向人机迁移提供合法性。</p><p><strong>实践意义：</strong>设计AI交互时不需要问"人是否会对AI这样反应"——答案已经被证明是"会"。问题应该是"如何善用这种自动反应来建立而非破坏关系"。</p>',relation:'为整个研究框架提供核心合法性——人际关系理论可以直接迁移到人机场景。不是"也许适用"，而是"已经被35个实验证明适用"。',principles:['人际关系的设计原则对AI同样有效','不需要问"用户会不会对AI这样反应"——答案是"会"','问题是"如何善用"而非"是否适用"','最低限度的社交线索就足以触发全套社交反应','所有人际关系中的经典效应（互惠、面子、亲近性）都已被验证适用于人机']},
+  'fogg':{name:'Fogg行为模型 (B=MAP)',author:'Fogg, 2009',cite:'Fogg, B.J. (2009). A behavior model for persuasive design. Proceedings of the 4th International Conference on Persuasive Technology, Article 40.',content:'<p>行为(Behavior)的发生需要三个要素同时满足：动机(Motivation)——想做、能力(Ability)——做得到、提示(Prompt)——被触发。缺任何一个，行为不会发生。</p>',relation:'"场"就是动机、能力、提示三者对齐的那个时空点。设计首面不只是设计对话内容，还要设计"在什么时候触发"。',principles:['三要素同时满足才触发首面','能力 = 此刻说话的成本足够低','提示 = AI在对的时候主动开口']},
+  'liminality':{name:'阈限理论',author:'Turner, 1969',cite:'Turner, V. (1969). The Ritual Process: Structure and Anti-Structure. Aldine.',content:'<p>阈限(liminal)时刻是过渡状态——既不属于之前也不属于之后。在这些时刻中，常规社会规则悬置，人更开放、更愿意尝试新事物、更能接受身份转换。</p>',relation:'起床后、通勤中、睡前——这些日常的"间隙"是用户最可能尝试新行为（对AI说话）的窗口。',principles:['识别用户日常中的阈限时刻','在过渡时段触发首面对话','利用"规则悬置"的窗口降低心理门槛']},
+  'behavior-setting':{name:'行为场理论',author:'Barker, 1968',cite:'Barker, R.G. (1968). Ecological Psychology: Concepts and Methods for Studying the Environment of Human Behavior. Stanford University Press.',content:'<p>物理-社会环境形成"行为场"(behavior setting)——特定的环境组合本身就在约束和激活特定行为。行为不只由个人动机决定，环境在"要求"或"禁止"某些行为。</p>',relation:'独处+耳机+安静 = 一个"允许对AI说话"的行为场。公共场合+外放 = 一个"抑制语音互动"的行为场。',principles:['考虑产品被使用的行为场','为不同行为场提供不同互动模式','帮用户创造有利的行为场']},
+  'ba':{name:'Ba（場）理论',author:'Nonaka & Konno, 1998',cite:'Nonaka, I., & Konno, N. (1998). The concept of "Ba": Building a foundation for knowledge creation. California Management Review, 40(3), 40-54.',content:'<p>"Ba"是关系和知识涌现的共享场域——不只是物理空间，也包含心理空间和虚拟空间。四种Ba中，"Originating Ba"是面对面分享情感和体验的空间，是最基础的关系发生场。</p>',relation:'首面对话需要一个"Originating Ba"——情感共享的共在空间。语音天然比文字更接近这种Ba。',principles:['为首面创造一个共在的"场"','场不只是物理空间，也是心理空间','语音 + 私密 + 专注 = 最佳Originating Ba']},
+  'privacy':{name:'隐私调节理论',author:'Altman, 1975',cite:'Altman, I. (1975). The Environment and Social Behavior: Privacy, Personal Space, Territory, Crowding. Brooks/Cole.',content:'<p>隐私不是固定需求，而是人根据环境和状态动态调节的自我-外界边界。有时想开放（分享、连接），有时想封闭（独处、保护）。环境直接影响边界的开合。</p>',relation:'语音对话本身就是一种暴露（声音被听到）。物理隐私感越强，用户越愿意开口。',principles:['物理隐私感直接影响语音互动意愿','产品需感知用户的隐私环境','隐私不足时降低互动要求']},
+  'psych-safety':{name:'心理安全感',author:'Edmondson, 1999',cite:'Edmondson, A. (1999). Psychological safety and learning behavior in work teams. Administrative Science Quarterly, 44(2), 350-383.',content:'<p>心理安全感是"相信自己不会因为承担人际风险而受到惩罚"的感知。有心理安全感时人更愿意提问、承认错误、尝试新事物——因为试错的代价被感知为很低。</p>',relation:'对AI说话是一种"人际风险"——可能说错话、可能被听到、可能显得傻。心理安全感是跨过门槛的前提。',principles:['传递"怎么说都可以"的安全感','永远不惩罚用户的任何输入','容错设计——即使"说错了"也自然接住']},
+  'self-awareness':{name:'自我觉知理论',author:'Duval & Wicklund, 1972',cite:'Duval, S., & Wicklund, R.A. (1972). A Theory of Objective Self-Awareness. Academic Press.',content:'<p>当人意识到自己"被观察"时（镜子、摄像头、他人在场），客体自我觉知提高——行为更趋保守、更符合社会规范、更回避"看起来奇怪"的行为。</p>',relation:'在公共场合对手机说话 = 高自我觉知 = "我在做一件别人可能觉得奇怪的事" = 行为抑制。',principles:['减少"被观察感"是降低门槛的关键','耳机场景 > 外放场景','设计需考虑用户的社会暴露程度']}
+};
+
+function openTheory(key) {
+  const t = theories[key]; if (!t) return;
+  document.getElementById('modal-body').innerHTML = `
+    <h3>${t.name}</h3>
+    <div class="m-author">${t.author}</div>
+    <div class="m-cite">${t.cite}</div>
+    <div class="m-label">核心观点</div>
+    <div class="m-text">${t.content}</div>
+    <div class="m-label">与本研究的关系</div>
+    <div class="m-highlight">${t.relation}</div>
+    <div class="m-label">设计转化</div>
+    <ul>${t.principles.map(p=>'<li>'+p+'</li>').join('')}</ul>
+  `;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(e) {
+  if (!e || e.target.id === 'modal-overlay') document.getElementById('modal-overlay').classList.remove('show');
+}
+const changDims = [
+  {
+    dim: '物理环境',
+    promote: ['独处','耳机','安静','私密空间'],
+    inhibit: ['公共场合','他人在场','嘈杂'],
+    action: '优先在用户处于私密环境时触发首面；检测耳机连接状态作为启动信号',
+    detail: `物理环境本身在「允许」或「禁止」特定行为。Barker的<span class="theory-link" onclick="openTheory('behavior-setting')">行为场理论</span>指出，特定的环境组合构成一个「行为场」——独处+耳机+安静 = 允许对AI说话的行为场；公共+外放+他人在场 = 抑制语音互动的行为场。同时，Altman的<span class="theory-link" onclick="openTheory('privacy')">隐私调节理论</span>表明，隐私不是固定需求而是人根据环境动态调节的自我-外界边界——物理隐私感越强，用户越愿意进行语音暴露。语音对话本身就是一种声音暴露行为，环境的私密程度直接决定用户的开口意愿。<div class="chang-cite">Barker, R.G. (1968). Ecological Psychology: Concepts and Methods for Studying the Environment of Human Behavior. Stanford University Press.<br>Altman, I. (1975). The Environment and Social Behavior: Privacy, Personal Space, Territory, Crowding. Brooks/Cole.</div>`
+  },
+  {
+    dim: '时间节点',
+    promote: ['醒来','通勤','睡前','日常间隙'],
+    inhibit: ['忙碌高峰','注意力占满'],
+    action: '识别用户日常中的过渡时段（起床后、通勤中、睡前）作为首面触发窗口',
+    detail: `Turner的<span class="theory-link" onclick="openTheory('liminality')">阈限理论</span>指出，阈限（liminal）时刻是结构与结构之间的过渡状态——既不属于之前也不属于之后。在这些时刻，常规社会规则暂时悬置，人更开放、更愿意尝试新事物、更能接受身份转换。日常生活中的起床后、通勤中、睡前构成自然的阈限时段。同时，<span class="theory-link" onclick="openTheory('fogg')">Fogg行为模型</span>中的「能力」维度要求行为在当下可执行——忙碌高峰时认知资源已被占满，用户没有余力尝试新行为；日常间隙中认知负担低，「说话」这个行为的执行成本降到最低。<div class="chang-cite">Turner, V. (1969). The Ritual Process: Structure and Anti-Structure. Aldine.<br>Fogg, B.J. (2009). A behavior model for persuasive design. Proceedings of the 4th International Conference on Persuasive Technology, Article 40.</div>`
+  },
+  {
+    dim: '心理状态',
+    promote: ['孤独感','好奇心','情绪波动后','无聊'],
+    inhibit: ['高认知负荷','高防御','社交饱和'],
+    action: '在用户社交需求未被满足时（独处较久、情绪波动后）主动提供对话入口',
+    detail: `<span class="theory-link" onclick="openTheory('fogg')">Fogg行为模型</span>的「动机」维度在此发挥作用——孤独感、好奇心、情绪波动后的倾诉需求、无聊时的刺激需求，都构成对话行为的内在动力。反之，高认知负荷时人没有注意力余量，高防御心理时人不愿暴露自我。<span class="theory-link" onclick="openTheory('psych-safety')">心理安全感</span>理论（Edmondson, 1999）进一步指出，「相信自己不会因承担人际风险而受惩罚」是尝试新行为的前提——用户只有感到心理安全时才会开口。社交饱和状态下用户不需要更多互动，对AI的需求降到零。<div class="chang-cite">Fogg, B.J. (2009). A behavior model for persuasive design. Proceedings of the 4th International Conference on Persuasive Technology, Article 40.<br>Edmondson, A. (1999). Psychological safety and learning behavior in work teams. Administrative Science Quarterly, 44(2), 350-383.</div>`
+  },
+  {
+    dim: '社会条件',
+    promote: ['无旁观者','规范许可'],
+    inhibit: ['被观察感','社会压力'],
+    action: '降低用户的社会暴露感：推荐耳机使用场景，避免在社交场合触发语音交互',
+    detail: `<span class="theory-link" onclick="openTheory('self-awareness')">自我觉知理论</span>（Duval & Wicklund, 1972）表明，当人意识到自己「被观察」时（他人在场、镜子、摄像头），客体自我觉知提高——行为更趋保守，更回避「看起来奇怪」的行为。在公共场合对手机说话 = 高自我觉知 = 「我在做一件别人可能觉得奇怪的事」= 行为抑制。同时，<span class="theory-link" onclick="openTheory('behavior-setting')">行为场理论</span>中的社会规范层指出，「在公共场合大声对手机说话」在许多文化中仍被视为轻度违规行为，这种规范压力会叠加在个体的自我觉知之上，形成双重抑制。<div class="chang-cite">Duval, S., & Wicklund, R.A. (1972). A Theory of Objective Self-Awareness. Academic Press.<br>Barker, R.G. (1968). Ecological Psychology. Stanford University Press.</div>`
+  },
+  {
+    dim: '触发时机',
+    promote: ['AI适时开口','情境匹配'],
+    inhibit: ['不合时宜打断','无提示'],
+    action: '将AI的主动开口时机与用户当下情境对齐；宁可不触发也不在错误时机打断',
+    detail: `<span class="theory-link" onclick="openTheory('fogg')">Fogg行为模型</span>的第三要素——「提示」（Prompt）——要求在动机和能力都满足的瞬间给出触发。时机错误的提示不仅无效，还会产生「被打断」的负面感受。<span class="theory-link" onclick="openTheory('ba')">Ba理论</span>（Nonaka & Konno, 1998）补充了关系涌现的空间条件：有效的首面对话需要一个「共在场域」——双方（用户和AI）都「在场」、注意力可以对齐的时空点。AI的主动开口需要选择用户有认知余量且不被其他事务占据的时刻，这时才存在一个可以共同进入的Ba。<div class="chang-cite">Fogg, B.J. (2009). A behavior model for persuasive design. Proceedings of the 4th International Conference on Persuasive Technology, Article 40.<br>Nonaka, I., & Konno, N. (1998). The concept of "Ba": Building a foundation for knowledge creation. California Management Review, 40(3), 40-54.</div>`
+  }
+];
+
+function renderChang() {
+  const grid = document.getElementById('chang-grid');
+  grid.innerHTML = changDims.map((d, i) => `
+    <div class="chang-card" id="chang-card-${i}">
+      <div class="chang-card-main" onclick="toggleChang(${i})">
+        <div class="chang-dim">${d.dim}</div>
+        <div><span class="chang-col-label">促进因素</span><div class="chang-tags">${d.promote.map(t => `<span class="tag-p">${t}</span>`).join('')}</div></div>
+        <div><span class="chang-col-label">抑制因素</span><div class="chang-tags">${d.inhibit.map(t => `<span class="tag-i">${t}</span>`).join('')}</div></div>
+        <div><span class="chang-col-label">设计建议</span><div class="chang-action">${d.action}</div></div>
+      </div>
+      <div class="chang-expand-btn" onclick="toggleChang(${i})"><span>展开理论支持</span><span class="arrow">▾</span></div>
+      <div class="chang-detail"><div class="chang-detail-inner">${d.detail}</div></div>
+    </div>
+  `).join('');
+}
+
+function toggleChang(idx) {
+  const card = document.getElementById('chang-card-' + idx);
+  const wasExpanded = card.classList.contains('expanded');
+  card.classList.toggle('expanded');
+  const btn = card.querySelector('.chang-expand-btn span:first-child');
+  btn.textContent = wasExpanded ? '展开理论支持' : '收起';
+}
+
+renderChang();
+showStage(0);
+</script>
+</body>
+</html>
